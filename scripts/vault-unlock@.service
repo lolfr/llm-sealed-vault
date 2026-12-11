@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# One generic unit for every vault:  systemctl enable vault-unlock@<name>.service
+[Unit]
+Description=Unlock + mount vault %i (passphrase fetched into tmpfs, never on disk)
+# The passphrase broker is a container -> we MUST run after the container runtime.
+# Safe ordering: the services' sentinel guard blocks any plaintext write until this has run.
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/vault-unlock/%i.env
+ExecStart=/usr/local/sbin/unlock_luks.sh %i
+# Clean teardown, in the right order: stop the consumers (they hold the mount), unmount, close.
+# NB: a oneshot unit stays "active (exited)" after boot - to re-open, use `restart`, not `start`.
+ExecStop=/bin/sh -c 'for c in $VAULT_CONSUMERS; do docker stop "$c"; done; umount /srv/%i/vault; cryptsetup close %i-vault; true'
+
+[Install]
+WantedBy=multi-user.target

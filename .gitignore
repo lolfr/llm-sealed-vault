@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# never commit secrets, keys, vault images or data
+.env
+.env.*
+!.env.example
+tls/
+secrets/
+*.key
+*.crt
+*.pem
+*.p12
+*.img
+vault/
+data/
+*.db
+*.sqlite
+*.bak
+*.bak-*
+.demo-vault/

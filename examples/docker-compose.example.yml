@@ -1,0 +1,26 @@
+# Illustrative deployment of the gates (not a turnkey stack). Values are placeholders.
+services:
+  secrets:                       # one-shot: fetch secrets over mTLS, write files, exit
+    image: your-secrets-agent:latest
+    restart: "no"
+    volumes:
+      - secrets-data:/run/secrets
+      - ./tls:/tls:ro            # client certificate scoped to this service (never committed)
+
+  vault-gates:
+    build: ..
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5100:5099"   # loopback only; humans come through the reverse proxy
+    environment:
+      VAULT_DIR: /vault
+      VAULT_REQUIRE: "1"         # refuse to start unless /vault/.vault-ok exists
+    volumes:
+      - /srv/health-owner/vault:/vault        # host path = the LUKS mount point
+      - secrets-data:/run/secrets:ro          # ASSISTANT_TOKEN, OWNER_TOKEN
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+volumes:
+  secrets-data:

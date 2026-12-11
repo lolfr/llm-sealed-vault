@@ -1,0 +1,10 @@
+[project]
+name = "sealed-vault"
+version = "0.1.0"
+description = "Security mechanisms for sensitive data that an LLM may consult: sealed vault, declared egress, split gates, LLM airlock."
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.11"
+dependencies = ["flask>=3.0,<4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
